@@ -10,10 +10,10 @@
 npm run push --workspace=@workspace/db
 ```
 
-لا تستخدم `push-force` على قاعدة بيانات بها بيانات فعلية. خذ نسخة احتياطية أولًا.
+لا تستخدم `push-force` على قاعدة بيانات بها بيانات فعلية. خذ نسخة احتياطية أولًا.\n\nاضبط متغير البيئة `SYNC_API_TOKEN` بقيمة عشوائية قوية في إعدادات الخادم. كل طلب إلى `/api/sync/*` يجب أن يرسل `x-sync-token` في الترويسة. لا تضع السر في ملفات المصدر أو حزمة JavaScript العامة. إذا لم يُضبط المتغير، تظل المزامنة متوقفة افتراضيًا.
 
 ## نقاط API
-- `GET /api/sync/status`
+كل طلبات المزامنة تتطلب الترويسة `x-sync-token: <secret>`.\n\n- `GET /api/sync/status`
 - `POST /api/sync/push` — حتى 500 حدث في الدفعة.
 - `GET /api/sync/pull?deviceId=EXCEL-DEVICE-ID&cursor=0&limit=200`
 - `GET /api/sync/conflicts?deviceId=EXCEL-DEVICE-ID`
