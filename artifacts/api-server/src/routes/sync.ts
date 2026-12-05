@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, asc, desc, eq, gt, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { db, syncEventsTable } from "@workspace/db";
 import { randomUUID } from "node:crypto";
 
@@ -47,6 +47,8 @@ router.post("/sync/push", async (req, res): Promise<void> => {
             !entityTypes.has(entityType) || baseRevision < 0 || !isObject(input.payload)) {
           results.push({ eventId: eventId || null, status: "rejected", reason: "invalid_fields" }); continue;
         }
+        // Serialize writes for this record so concurrent offline devices cannot publish the same revision.
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${entityId}))`);
         const [duplicate] = await tx.select().from(syncEventsTable)
           .where(eq(syncEventsTable.eventId, eventId)).limit(1);
         if (duplicate) {
