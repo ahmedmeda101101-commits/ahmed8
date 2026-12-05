@@ -4,6 +4,21 @@ import { db, syncEventsTable } from "@workspace/db";
 import { randomUUID } from "node:crypto";
 
 const router: IRouter = Router();
+
+// Financial synchronization is disabled unless an operator configures a server-side secret.
+// Never expose this secret in the browser bundle or commit it to source control.
+router.use((req, res, next) => {
+  const expected = process.env.SYNC_API_TOKEN;
+  if (!expected) {
+    res.status(503).json({ error: "المزامنة متوقفة حتى ضبط SYNC_API_TOKEN في بيئة الخادم." });
+    return;
+  }
+  if (req.header("x-sync-token") !== expected) {
+    res.status(401).json({ error: "بيانات اعتماد المزامنة غير صحيحة." });
+    return;
+  }
+  next();
+});
 const entityTypes = new Set([
   "customer", "supplier", "product", "material", "sale", "purchase",
   "cash", "inventoryMovement", "employee", "payroll", "partner",
